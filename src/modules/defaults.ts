@@ -1,7 +1,8 @@
 import type { SyntheticEvent } from 'react'
 
-export const DEFAULT_IMAGE = '/DefaultImage.svg'
-export const DEFAULT_VIDEO = '/DefaultVideo.mp4'
+// BASE_URL учитывает адрес приложения на GitHub Pages (/wifi-equipment-frontend/)
+export const DEFAULT_IMAGE = `${import.meta.env.BASE_URL}DefaultImage.svg`
+export const DEFAULT_VIDEO = `${import.meta.env.BASE_URL}DefaultVideo.mp4`
 
 export const onImageError = (event: SyntheticEvent<HTMLImageElement>) => {
   const img = event.currentTarget

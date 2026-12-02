@@ -1,0 +1,127 @@
+/*
+ * Адаптивность (лаб. 7).
+ * Точки перехода совпадают с сеткой Bootstrap, которую использует плитка (Row xs/md/lg/xxl):
+ *   телефон   < 576px  — приложение на весь экран, 2 колонки карточек;
+ *   планшет   ≥ 768px  — «экран» шириной до 720px, 3 колонки;
+ *   ноутбук   ≥ 992px  — «экран» шириной до 1100px, 4 колонки;
+ *   монитор   ≥ 1400px — «экран» шириной до 1320px, 5 колонок.
+ * Селекторы начинаются с .app-body: стили страниц подключаются позже,
+ * поэтому адаптивным правилам нужна большая специфичность.
+ */
+
+/* ---------- Телефон: без рамки «корпуса», на весь экран ---------- */
+@media (max-width: 575.98px) {
+  .app-body {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  .app-body .phone {
+    max-width: none;
+    width: 100%;
+    height: 100dvh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-body .screen-header {
+    padding: 18px 16px 10px;
+  }
+
+  .app-body .screen-scroll {
+    padding: 4px 12px 92px;
+  }
+
+  /* карточка: изображение 1:1, ширина колонки ≈ (ширина экрана − 24px − 16px) / 2 */
+  .app-body .router-card {
+    padding: 8px;
+  }
+
+  .app-body .feed-card {
+    left: 8px;
+    right: 8px;
+  }
+}
+
+/* ---------- Узкий телефон: фильтр в столбик ---------- */
+@media (max-width: 359.98px) {
+  .app-body .filter-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app-body .search-btn.btn {
+    width: 100%;
+  }
+}
+
+/* ---------- Планшет и шире: «экран» растягивается по ширине ---------- */
+@media (min-width: 768px) {
+  .app-body .phone {
+    max-width: 720px;
+    aspect-ratio: auto;
+    height: calc(100dvh - 40px);
+    border-radius: 28px;
+  }
+
+  .app-body .screen-header h1 {
+    font-size: 24px;
+  }
+
+  /* фильтр не растягивается на всю ширину */
+  .app-body .filter-panel {
+    max-width: 640px;
+  }
+
+  /* лента: вертикальное видео по центру, ширина карточки 420px */
+  .app-body .feed-card {
+    left: calc(50% - 210px);
+    right: calc(50% - 210px);
+  }
+
+  /* формы добавления и входа — колонка 520px по центру */
+  .app-body .add-form,
+  .app-body .login-form {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  /* нижнее меню — 4 пункта в полосе шириной 600px по центру */
+  .app-body .tab-bar {
+    padding-left: calc(50% - 300px);
+    padding-right: calc(50% - 300px);
+  }
+}
+
+/* ---------- Ноутбук ---------- */
+@media (min-width: 992px) {
+  .app-body .phone {
+    max-width: 1100px;
+  }
+
+  .app-body .router-card-title {
+    font-size: 15px;
+  }
+
+  .app-body .router-card-params {
+    font-size: 12px;
+  }
+
+  .app-body .router-card-speed {
+    font-size: 15px;
+  }
+
+  /* лента: ширина карточки 480px */
+  .app-body .feed-card {
+    left: calc(50% - 240px);
+    right: calc(50% - 240px);
+  }
+}
+
+/* ---------- Большой монитор ---------- */
+@media (min-width: 1400px) {
+  .app-body .phone {
+    max-width: 1320px;
+  }
+}

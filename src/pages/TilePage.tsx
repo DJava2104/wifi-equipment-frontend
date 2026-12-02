@@ -48,7 +48,9 @@ const TilePage = () => {
         {error && <Alert variant="danger">{error}</Alert>}
 
         {routers.length ? (
-          <Row xs={2} className="g-3">
+          // колонки по ширине экрана: телефон 2, планшет (md ≥ 768px) 3, ноутбук (lg ≥ 992px) 4,
+          // монитор (xxl ≥ 1400px) 5; g-3 — отступ между карточками 1rem (16px)
+          <Row xs={2} md={3} lg={4} xxl={5} className="g-3">
             {routers.map((item) => (
               <Col key={item.id_routers}>
                 <RouterCard

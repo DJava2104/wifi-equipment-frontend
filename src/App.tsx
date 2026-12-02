@@ -8,7 +8,8 @@ import TilePage from './pages/TilePage'
 
 function App() {
   return (
-    <BrowserRouter>
+    // basename: на GitHub Pages приложение лежит в /wifi-equipment-frontend/, локально — в корне
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route path={ROUTES.TILE} element={<TilePage />} />
