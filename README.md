@@ -6,13 +6,15 @@ SPA на **React + TypeScript + Vite** для каталога Wi-Fi роуте�
 
 ## Лабораторная №7: GitHub Pages, PWA, HTTPS, адаптивность
 
-### GitHub Pages (только mock)
+### GitHub Pages и вход с github.io
 
 ```bash
 npm run deploy
 ```
 
-`predeploy` собирает приложение в режиме `pages` (`vite build --mode pages`, `base: '/wifi-equipment-frontend/'`) и копирует `index.html` в `404.html`, чтобы прямые ссылки вида `/feed/1` открывались на Pages. `gh-pages -d dist` публикует папку `dist` в ветку `gh-pages`. Адрес: <https://djava2104.github.io/wifi-equipment-frontend/>. Бэкенда на Pages нет, поэтому гость видит mock-коллекцию (метка `mock`).
+`predeploy` собирает приложение в режиме `pages` (`vite build --mode pages`, `base: '/wifi-equipment-frontend/'`) и копирует `index.html` в `404.html`, чтобы прямые ссылки вида `/feed/1` открывались на Pages. `gh-pages -d dist` публикует папку `dist` в ветку `gh-pages`. Адрес: <https://djava2104.github.io/wifi-equipment-frontend/>. Pages — статический хостинг, поэтому запросы `/api` и `/minio` приложение с Pages отправляет на ноутбук: адрес задан в `.env.pages` (`VITE_API_URL=https://192.168.0.117:3000`) и используется в `src/api/index.ts` и `toProxyUrl`. Чтобы войти с github.io, на ноутбуке должны работать веб-сервис и `npm run dev`, а телефон должен быть в той же Wi-Fi сети и доверять `certs/ca.crt`. Если ноутбук недоступен, гость видит mock-коллекцию (метка `mock`).
+
+Dev-сервер Vite разрешает запросы с `https://djava2104.github.io` (плагин `pagesCors` в `vite.config.ts`: `Access-Control-Allow-Origin`, `Allow-Credentials`, `Allow-Private-Network`, ответ на preflight `OPTIONS`) и по HTTPS помечает куку `sessionId` как `SameSite=None; Secure`, чтобы браузер отправлял её из приложения на github.io. Chrome при первом запросе спрашивает разрешение на доступ к устройствам локальной сети — нужно разрешить.
 
 `BrowserRouter basename={import.meta.env.BASE_URL}` и пути к изображению и видео по умолчанию через `BASE_URL` учитывают адрес приложения на Pages.
 
@@ -27,9 +29,9 @@ npm run certs
 npm run dev
 ```
 
-`npm run certs` (пакет `mkcert`) создаёт в `certs/` свой центр сертификации `ca.crt` и сертификат `cert.crt` для `localhost`, `127.0.0.1` и IP ноутбука `192.168.31.182` (если IP другой — поменяйте его в скрипте). Папка `certs/` и ключи `*.key` в git не попадают.
+`npm run certs` (пакет `mkcert`) создаёт в `certs/` свой центр сертификации `ca.crt` и сертификат `cert.crt` для `localhost`, `127.0.0.1` и IP ноутбука `192.168.0.117` (если IP другой — поменяйте его в скрипте и в `.env.pages`). Папка `certs/` и ключи `*.key` в git не попадают.
 
-Dev-сервер Vite (Node.js) работает как обратный прокси по HTTPS: `server.https` — сертификат, `server.host: true` — доступ из локальной сети. Телефон в той же Wi-Fi сети открывает `https://192.168.31.182:3000`, а запросы `/api` и `/minio` уходят на бэкенд и MinIO ноутбука. Чтобы телефон доверял сертификату, установите на нём `certs/ca.crt` (Настройки → Безопасность → Установить сертификат). Запуск по HTTP: `NO_HTTPS=1 npm run dev`.
+Dev-сервер Vite (Node.js) работает как обратный прокси по HTTPS: `server.https` — сертификат, `server.host: true` — доступ из локальной сети. Телефон в той же Wi-Fi сети открывает `https://192.168.0.117:3000`, а запросы `/api` и `/minio` уходят на бэкенд и MinIO ноутбука. Чтобы телефон доверял сертификату, установите на нём `certs/ca.crt` (Настройки → Безопасность → Установить сертификат). Запуск по HTTP: `NO_HTTPS=1 npm run dev`.
 
 ### Адаптивность (`src/Adaptive.css`, `TilePage`)
 

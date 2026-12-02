@@ -12,7 +12,7 @@
     "build:pages": "tsc -b && vite build --mode pages",
     "predeploy": "npm run build:pages && node -e \"require('fs').copyFileSync('dist/index.html','dist/404.html')\"",
     "deploy": "gh-pages -d dist",
-    "certs": "node -e \"require('fs').mkdirSync('certs',{recursive:true})\" && mkcert create-ca --key certs/ca.key --cert certs/ca.crt && mkcert create-cert --ca-key certs/ca.key --ca-cert certs/ca.crt --key certs/cert.key --cert certs/cert.crt --domains localhost 127.0.0.1 192.168.31.182"
+    "certs": "node -e \"require('fs').mkdirSync('certs',{recursive:true})\" && mkcert create-ca --key certs/ca.key --cert certs/ca.crt && mkcert create-cert --ca-key certs/ca.key --ca-cert certs/ca.crt --key certs/cert.key --cert certs/cert.crt --domains localhost 127.0.0.1 192.168.0.117"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.14.0",
