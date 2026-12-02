@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Alert, Col, Row } from 'react-bootstrap'
+import { Alert } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 import { FrequencyFilter } from '../components/FrequencyFilter'
 import { RouterCard } from '../components/RouterCard'
@@ -48,20 +48,18 @@ const TilePage = () => {
         {error && <Alert variant="danger">{error}</Alert>}
 
         {routers.length ? (
-          // колонки по ширине экрана: телефон 2, планшет (md ≥ 768px) 3, ноутбук (lg ≥ 992px) 4,
-          // монитор (xxl ≥ 1400px) 5; g-3 — отступ между карточками 1rem (16px)
-          <Row xs={2} md={3} lg={4} xxl={5} className="g-3">
+          // сетка карточек: количество колонок задаётся в Adaptive.css (.tile-grid) по ширине экрана
+          <div className="tile-grid">
             {routers.map((item) => (
-              <Col key={item.id_routers}>
-                <RouterCard
-                  router={item}
-                  onClick={(id) => navigate(`${ROUTES.FEED}/${id}`)}
-                  onDelete={isAuthenticated && item.is_creator === 1 ? handleDelete : undefined}
-                  disabled={loading}
-                />
-              </Col>
+              <RouterCard
+                key={item.id_routers}
+                router={item}
+                onClick={(id) => navigate(`${ROUTES.FEED}/${id}`)}
+                onDelete={isAuthenticated && item.is_creator === 1 ? handleDelete : undefined}
+                disabled={loading}
+              />
             ))}
-          </Row>
+          </div>
         ) : (
           !loading && <p className="empty-hint">Оборудование не найдено</p>
         )}
