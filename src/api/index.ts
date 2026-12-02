@@ -1,19 +1,20 @@
 import axios from 'axios'
 import { Api } from './Api'
 
-// Адрес веб-сервиса. Локально пустой: запросы идут на тот же origin (https://<IP>:3000/api/...),
-// а Vite проксирует их на FastAPI. На GitHub Pages — адрес ноутбука из .env.pages
-// (https://192.168.0.117:3000), Vite на ноутбуке разрешает запросы с github.io (CORS).
-export const API_URL: string = import.meta.env.VITE_API_URL ?? ''
+// Сборка для GitHub Pages (`vite build --mode pages`): статический сайт без бэкенда —
+// плитка и лента работают только на mock-коллекции, вход и добавление скрыты.
+// Полная версия с веб-сервисом — по HTTPS через ноутбук: https://<IP ноутбука>:3000
+export const IS_PAGES = import.meta.env.MODE === 'pages'
 
-// Экземпляр сгенерированного клиента.
+// Экземпляр сгенерированного клиента. baseURL пустой: запросы идут на тот же origin
+// (http://localhost:3000/api/...), а Vite проксирует их на FastAPI — без CORS.
 export const api = new Api({
-  baseURL: API_URL,
+  baseURL: '',
   withCredentials: true,
 })
 
 // Для авторизации/деавторизации — только axios, без кодогенерации и thunk.
 export const authClient = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: '/api',
   withCredentials: true,
 })

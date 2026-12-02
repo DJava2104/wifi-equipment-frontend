@@ -1,8 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Alert } from 'react-bootstrap'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { DEFAULT_IMAGE, DEFAULT_VIDEO, onImageError, onVideoError } from '../modules/defaults'
-import { toProxyUrl } from '../modules/media'
 import { ROUTES } from '../Routes'
 import { createRouterDraft, getRouterDraft, publishRouterDraft } from '../slices/draftSlice'
 import { useAppDispatch, useAppSelector } from '../store'
@@ -10,7 +8,7 @@ import './AddPage.css'
 
 // Добавление роутера — те же элементы, что на странице «Добавление» лаб. 4:
 // шаг 1 — фото, видео и название («Далее» создаёт черновик);
-// шаг 2 — превью черновика, частота, максимальная скорость, описание («Опубликовать»).
+// шаг 2 — параметры устройства: частота, максимальная скорость, описание («Опубликовать»).
 export const AddPage = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -78,23 +76,7 @@ export const AddPage = () => {
 
         {draft ? (
           <form key="publish" className="add-form" onSubmit={handlePublish}>
-            <div className="add-section">
-              <div className="drop-zone">
-                <img src={toProxyUrl(draft.image_url) || DEFAULT_IMAGE} alt={draft.title} onError={onImageError} />
-              </div>
-              <div className="drop-zone">
-                <video
-                  src={toProxyUrl(draft.video_url) || DEFAULT_VIDEO}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  onError={onVideoError}
-                />
-              </div>
-            </div>
-
-            <p className="section-label">{draft.title}</p>
+            <p className="section-label">Параметры устройства</p>
 
             <label className="field">
               <span>Частота (ГГц)</span>
@@ -104,7 +86,7 @@ export const AddPage = () => {
                 min="0"
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value)}
-                placeholder="5.0"
+                placeholder="5"
                 required
               />
             </label>
@@ -117,7 +99,7 @@ export const AddPage = () => {
                 step="1"
                 value={maxSpeed}
                 onChange={(e) => setMaxSpeed(e.target.value)}
-                placeholder="2400"
+                placeholder="4800"
               />
             </label>
 

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
-import { api } from '../api'
+import { api, IS_PAGES } from '../api'
 import { FREQ_MAX, FREQ_MIN, getRoutersMock, type Router } from '../modules/routersApi'
 import type { RootState } from '../store'
 import { resetUser } from './userSlice'
@@ -32,6 +32,8 @@ export const getRoutersList = createAsyncThunk<
   const { routers, user } = getState()
   const freqMin = Math.min(routers.freqMin, routers.freqMax)
   const freqMax = Math.max(routers.freqMin, routers.freqMax)
+  // GitHub Pages — только mock, запросы к веб-сервису не отправляются
+  if (IS_PAGES) return { routers: getRoutersMock(freqMin, freqMax), isMock: true }
   try {
     const response = await api.routers.getRouters({ freq_min: freqMin, freq_max: freqMax })
     return { routers: response.data, isMock: false }

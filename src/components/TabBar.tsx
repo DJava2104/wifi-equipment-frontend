@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { authClient } from '../api'
+import { authClient, IS_PAGES } from '../api'
 import { ROUTES, ROUTE_LABELS } from '../Routes'
 import { resetUser } from '../slices/userSlice'
 import { useAppDispatch, useAppSelector } from '../store'
 import './TabBar.css'
+
+const PAGES_HINT = 'Недоступно на GitHub Pages: только просмотр mock-данных'
 
 export const TabBar = () => {
   const location = useLocation()
@@ -43,11 +45,12 @@ export const TabBar = () => {
         <span className="tab-bar-icon">📱</span>
         {ROUTE_LABELS.FEED}
       </button>
+      {/* на GitHub Pages (только mock) вкладки «Добавление» и «Вход» есть, но недоступны */}
       <button
         type="button"
         className={`tab-bar-item ${isAdd ? 'tab-bar-item-active' : ''}`}
-        disabled={!isAuthenticated}
-        title={isAuthenticated ? 'Добавить роутер' : 'Доступно после входа'}
+        disabled={IS_PAGES || !isAuthenticated}
+        title={IS_PAGES ? PAGES_HINT : isAuthenticated ? 'Добавить роутер' : 'Доступно после входа'}
         onClick={() => navigate(ROUTES.ADD)}
       >
         <span className="tab-bar-icon">➕</span>
@@ -71,6 +74,8 @@ export const TabBar = () => {
         <button
           type="button"
           className={`tab-bar-item ${isLogin ? 'tab-bar-item-active' : ''}`}
+          disabled={IS_PAGES}
+          title={IS_PAGES ? PAGES_HINT : undefined}
           onClick={() => navigate(ROUTES.LOGIN)}
         >
           <span className="tab-bar-icon">👤</span>

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { api } from '../api'
+import { api, IS_PAGES } from '../api'
 import { getRouterFeedMock, type Router } from '../modules/routersApi'
 import type { RootState } from '../store'
 
@@ -22,6 +22,8 @@ export const getRouterFeed = createAsyncThunk<
   { id?: number | string; next?: boolean },
   { state: RootState; rejectValue: string }
 >('feed/getRouterFeed', async ({ id, next = false }, { getState, rejectWithValue }) => {
+  // GitHub Pages — только mock, запросы к веб-сервису не отправляются
+  if (IS_PAGES) return getRouterFeedMock(id, next)
   try {
     const response = await api.router.getRouter({
       id_routers: id !== undefined && id !== '' ? Number(id) : undefined,

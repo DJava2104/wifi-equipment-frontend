@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { IS_PAGES } from './api'
 import { AppLayout } from './AppLayout'
 import { ROUTES } from './Routes'
 import { AddPage } from './pages/AddPage'
@@ -14,8 +15,9 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path={ROUTES.TILE} element={<TilePage />} />
           <Route path={`${ROUTES.FEED}/:id?`} element={<FeedPage />} />
-          <Route path={ROUTES.ADD} element={<AddPage />} />
-          <Route path={ROUTES.LOGIN} element={<LoginPage />} />
+          {/* GitHub Pages — только просмотр mock: добавления и входа нет */}
+          <Route path={ROUTES.ADD} element={IS_PAGES ? <Navigate to={ROUTES.TILE} replace /> : <AddPage />} />
+          <Route path={ROUTES.LOGIN} element={IS_PAGES ? <Navigate to={ROUTES.TILE} replace /> : <LoginPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
