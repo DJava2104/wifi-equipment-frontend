@@ -1,63 +1,134 @@
-.add-form .section-label {
-  margin: 8px 0 8px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+/* Страница «Добавление» — стили из лаб. 1–4 (static/css/style.css бэкенда) */
+
+.add-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.add-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* поле выбора фото / видео с пунктирной рамкой и превью выбранного файла */
+.drop-zone {
+  position: relative;
+  width: 100%;
+  min-height: 120px;
+  margin: 0;
+  border: 2px dashed #cbd5e1;
+  border-radius: 16px;
+  background: var(--light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.drop-zone:hover {
+  background: var(--hover-pink);
+  border-color: var(--hover-pink-border);
+}
+
+.drop-zone span {
+  font-size: 16px;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* input[type=file] скрыт, но остаётся обязательным для отправки формы */
+.drop-zone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drop-zone img,
+.drop-zone video {
+  max-height: 200px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
+.section-label {
+  margin: 14px 0 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  color: var(--primary);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.field span {
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 
-.add-form .form-label {
-  margin-bottom: 4px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-dark);
-}
-
-.add-form .form-control {
-  border-radius: 12px;
-}
-
-.add-btn.btn {
+.field input,
+.field textarea {
   width: 100%;
-  padding: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--light);
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text-dark);
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
+.add-form .btn {
+  margin-top: 8px;
+  padding: 12px 14px;
   border: none;
   border-radius: 14px;
   background: var(--primary);
+  color: var(--white);
+  font-family: inherit;
+  font-size: 13px;
   font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
 }
 
-.add-btn.btn:hover,
-.add-btn.btn:focus {
+.add-form .btn:hover:not(:disabled) {
   background: var(--hover-pink);
   color: var(--primary);
 }
 
-.draft-preview {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
+.add-form .btn:active {
+  transform: scale(0.97);
 }
 
-.draft-preview img {
-  width: 64px;
-  height: 64px;
-  object-fit: cover;
-  border-radius: 12px;
-}
-
-.draft-status {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--primary);
-}
-
-.draft-title {
-  margin: 2px 0 0;
-  font-size: 16px;
-  font-weight: 700;
+.add-form .btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }

@@ -26,3 +26,6 @@ dist-ssr
 # HTTPS-сертификаты (приватные ключи не публикуем)
 certs/
 *.key
+
+# service worker для режима разработки (vite-plugin-pwa devOptions)
+dev-dist/

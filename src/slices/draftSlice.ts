@@ -16,12 +16,11 @@ const initialState: DraftState = {
   error: null,
 }
 
+// поля после «Далее»: частота, максимальная скорость и описание (стандарт и антенны убраны)
 export interface PublishData {
   description: string
   frequency: number
-  standard: string
   max_speed: number | null
-  antennas: string
 }
 
 // GET /api/router/draft — api.router.getDraft
@@ -61,9 +60,7 @@ export const publishRouterDraft = createAsyncThunk<
     const response = await api.router.publishRouter(idRouters, {
       description: data.description,
       frequency: data.frequency,
-      standard: data.standard,
-      max_speed: data.max_speed,
-      antennas: data.antennas,
+      ...(data.max_speed !== null ? { max_speed: data.max_speed } : {}),
     })
     return response.data
   } catch {

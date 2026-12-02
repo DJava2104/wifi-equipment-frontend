@@ -1,15 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Alert, Button, Form } from 'react-bootstrap'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Alert } from 'react-bootstrap'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { DEFAULT_IMAGE, onImageError } from '../modules/defaults'
+import { DEFAULT_IMAGE, DEFAULT_VIDEO, onImageError, onVideoError } from '../modules/defaults'
 import { toProxyUrl } from '../modules/media'
 import { ROUTES } from '../Routes'
 import { createRouterDraft, getRouterDraft, publishRouterDraft } from '../slices/draftSlice'
 import { useAppDispatch, useAppSelector } from '../store'
 import './AddPage.css'
 
-// Добавление роутера, как в лаб. 2: шаг 1 — название, изображение и видео («Далее»),
-// шаг 2 — параметры черновика и публикация.
+// Добавление роутера — те же элементы, что на странице «Добавление» лаб. 4:
+// шаг 1 — фото, видео и название («Далее» создаёт черновик);
+// шаг 2 — превью черновика, частота, максимальная скорость, описание («Опубликовать»).
 export const AddPage = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -19,11 +20,11 @@ export const AddPage = () => {
   const [title, setTitle] = useState('')
   const [image, setImage] = useState<File | null>(null)
   const [video, setVideo] = useState<File | null>(null)
+  const [imagePreview, setImagePreview] = useState('')
+  const [videoPreview, setVideoPreview] = useState('')
 
   const [frequency, setFrequency] = useState('')
   const [maxSpeed, setMaxSpeed] = useState('')
-  const [standard, setStandard] = useState('')
-  const [antennas, setAntennas] = useState('')
   const [description, setDescription] = useState('')
 
   useEffect(() => {
@@ -31,6 +32,18 @@ export const AddPage = () => {
   }, [dispatch, isAuthenticated])
 
   if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace />
+
+  const pickFile = (kind: 'image' | 'video') => (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null
+    const url = file ? URL.createObjectURL(file) : ''
+    if (kind === 'image') {
+      setImage(file)
+      setImagePreview(url)
+    } else {
+      setVideo(file)
+      setVideoPreview(url)
+    }
+  }
 
   const handleCreate = (e: FormEvent) => {
     e.preventDefault()
@@ -47,9 +60,7 @@ export const AddPage = () => {
         data: {
           description,
           frequency: Number(frequency),
-          standard,
           max_speed: maxSpeed ? Number(maxSpeed) : null,
-          antennas,
         },
       }),
     )
@@ -66,19 +77,28 @@ export const AddPage = () => {
         {error && <Alert variant="danger">{error}</Alert>}
 
         {draft ? (
-          <Form key="publish" className="add-form" onSubmit={handlePublish}>
-            <div className="draft-preview">
-              <img src={toProxyUrl(draft.image_url) || DEFAULT_IMAGE} alt={draft.title} onError={onImageError} />
-              <div>
-                <span className="draft-status">{draft.status}</span>
-                <h2 className="draft-title">{draft.title}</h2>
+          <form key="publish" className="add-form" onSubmit={handlePublish}>
+            <div className="add-section">
+              <div className="drop-zone">
+                <img src={toProxyUrl(draft.image_url) || DEFAULT_IMAGE} alt={draft.title} onError={onImageError} />
+              </div>
+              <div className="drop-zone">
+                <video
+                  src={toProxyUrl(draft.video_url) || DEFAULT_VIDEO}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  onError={onVideoError}
+                />
               </div>
             </div>
 
-            <p className="section-label">Параметры устройства</p>
-            <Form.Group className="mb-2" controlId="frequency">
-              <Form.Label>Частота, ГГц</Form.Label>
-              <Form.Control
+            <p className="section-label">{draft.title}</p>
+
+            <label className="field">
+              <span>Частота (ГГц)</span>
+              <input
                 type="number"
                 step="0.1"
                 min="0"
@@ -87,10 +107,11 @@ export const AddPage = () => {
                 placeholder="5.0"
                 required
               />
-            </Form.Group>
-            <Form.Group className="mb-2" controlId="max_speed">
-              <Form.Label>Макс. скорость, Мбит/с</Form.Label>
-              <Form.Control
+            </label>
+
+            <label className="field">
+              <span>Максимальная скорость (Мбит/с)</span>
+              <input
                 type="number"
                 min="1"
                 step="1"
@@ -98,61 +119,58 @@ export const AddPage = () => {
                 onChange={(e) => setMaxSpeed(e.target.value)}
                 placeholder="2400"
               />
-            </Form.Group>
-            <Form.Group className="mb-2" controlId="standard">
-              <Form.Label>Стандарт</Form.Label>
-              <Form.Control value={standard} onChange={(e) => setStandard(e.target.value)} placeholder="Wi-Fi 6 (802.11ax)" />
-            </Form.Group>
-            <Form.Group className="mb-2" controlId="antennas">
-              <Form.Label>Антенны</Form.Label>
-              <Form.Control value={antennas} onChange={(e) => setAntennas(e.target.value)} placeholder="4 антенны" />
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="description">
-              <Form.Label>Описание</Form.Label>
-              <Form.Control
-                as="textarea"
-                rows={3}
+            </label>
+
+            <label className="field">
+              <span>Описание</span>
+              <textarea
+                rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Краткое описание"
                 required
               />
-            </Form.Group>
-            <Button type="submit" className="add-btn" disabled={loading}>
+            </label>
+
+            <button type="submit" className="btn" disabled={loading}>
               Опубликовать
-            </Button>
-          </Form>
+            </button>
+          </form>
         ) : (
-          <Form key="create" className="add-form" onSubmit={handleCreate}>
-            <p className="section-label">Медиа</p>
-            <Form.Group className="mb-2" controlId="image">
-              <Form.Label>Изображение</Form.Label>
-              <Form.Control
-                type="file"
-                accept="image/*"
-                onChange={(e) => setImage((e.target as HTMLInputElement).files?.[0] ?? null)}
-                required
-              />
-            </Form.Group>
-            <Form.Group className="mb-3" controlId="video">
-              <Form.Label>Видео</Form.Label>
-              <Form.Control
-                type="file"
-                accept="video/*"
-                onChange={(e) => setVideo((e.target as HTMLInputElement).files?.[0] ?? null)}
-                required
-              />
-            </Form.Group>
+          <form key="create" className="add-form" onSubmit={handleCreate}>
+            <div className="add-section">
+              <label className="drop-zone">
+                <input id="image" type="file" accept="image/*" onChange={pickFile('image')} required />
+                {imagePreview ? <img src={imagePreview} alt="Фотография" /> : <span>📷<br />Фотография</span>}
+              </label>
+              <label className="drop-zone">
+                <input id="video" type="file" accept="video/*" onChange={pickFile('video')} required />
+                {videoPreview ? (
+                  <video src={videoPreview} autoPlay loop muted playsInline />
+                ) : (
+                  <span>🎥<br />Видео</span>
+                )}
+              </label>
+            </div>
 
             <p className="section-label">Параметры устройства</p>
-            <Form.Group className="mb-3" controlId="title">
-              <Form.Label>Название</Form.Label>
-              <Form.Control value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Название устройства" required />
-            </Form.Group>
-            <Button type="submit" className="add-btn" disabled={loading}>
+
+            <label className="field">
+              <span>Название</span>
+              <input
+                id="title"
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Название устройства"
+                required
+              />
+            </label>
+
+            <button type="submit" className="btn" disabled={loading}>
               Далее
-            </Button>
-          </Form>
+            </button>
+          </form>
         )}
       </main>
     </>
