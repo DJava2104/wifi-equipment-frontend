@@ -4,6 +4,12 @@ SPA на **React + TypeScript + Vite** для каталога Wi-Fi роуте�
 
 Карточки загружаются из веб-сервиса FastAPI [wifi-equipment](https://github.com/DJava2104/wifi-equipment) (ветка `lab4`). Состояние приложения хранится в **Redux Toolkit**, запросы к доменам услуг выполняются через **redux-thunk** и **сгенерированный из Swagger клиент axios**.
 
+## Ссылки
+
+- Приложение на GitHub Pages: <https://djava2104.github.io/wifi-equipment-frontend/>
+- Репозиторий веб-сервиса (FastAPI): <https://github.com/DJava2104/wifi-equipment>
+- Репозиторий веб-приложения: <https://github.com/DJava2104/wifi-equipment-frontend>
+
 ## Лабораторная №7: GitHub Pages, PWA, HTTPS, адаптивность
 
 ### GitHub Pages (только mock)

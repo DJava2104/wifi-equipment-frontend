@@ -1,6 +1,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Alert } from 'react-bootstrap'
 import { Navigate, useNavigate } from 'react-router-dom'
+import { DEFAULT_IMAGE, DEFAULT_VIDEO, onImageError, onVideoError } from '../modules/defaults'
+import { toProxyUrl } from '../modules/media'
 import { ROUTES } from '../Routes'
 import { createRouterDraft, getRouterDraft, publishRouterDraft } from '../slices/draftSlice'
 import { useAppDispatch, useAppSelector } from '../store'
@@ -8,7 +10,8 @@ import './AddPage.css'
 
 // Добавление роутера — те же элементы, что на странице «Добавление» лаб. 4:
 // шаг 1 — фото, видео и название («Далее» создаёт черновик);
-// шаг 2 — параметры устройства: частота, максимальная скорость, описание («Опубликовать»).
+// шаг 2 — просмотр фото и видео (без замены) и параметры устройства:
+// частота, максимальная скорость, описание («Опубликовать»).
 export const AddPage = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
@@ -76,6 +79,23 @@ export const AddPage = () => {
 
         {draft ? (
           <form key="publish" className="add-form" onSubmit={handlePublish}>
+            {/* фото и видео черновика из MinIO: только просмотр, без выбора файла */}
+            <div className="add-section">
+              <div className="drop-zone drop-zone-view">
+                <img src={toProxyUrl(draft.image_url) || DEFAULT_IMAGE} onError={onImageError} alt={draft.title} />
+              </div>
+              <div className="drop-zone drop-zone-view">
+                <video
+                  src={toProxyUrl(draft.video_url) || DEFAULT_VIDEO}
+                  onError={onVideoError}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                />
+              </div>
+            </div>
+
             <p className="section-label">Параметры устройства</p>
 
             <label className="field">

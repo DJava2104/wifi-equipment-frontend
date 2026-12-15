@@ -59,6 +59,14 @@
   border-radius: inherit;
 }
 
+/* шаг 2: фото и видео черновика только для просмотра */
+.drop-zone-view,
+.drop-zone-view:hover {
+  border: 1px solid var(--border);
+  background: var(--light);
+  cursor: default;
+}
+
 .section-label {
   margin: 14px 0 10px;
   font-family: var(--mono);
